@@ -46,7 +46,7 @@ export default class CaptchaPlugin extends AdminForthPlugin {
       }
     );
 
-    const beforeLoginAttempt = this.adminforth.config.auth.beforeLoginAttempt as BeforeLoginAttemptFunction[];
+    const beforeLoginAttempt = this.adminforth.config.auth!.beforeLoginAttempt as BeforeLoginAttemptFunction[];
     if (!beforeLoginAttempt) {
       throw new Error('Captcha plugin requires AdminForth which supports auth.beforeLoginAttempt hook, please update adminforth package');
     }
