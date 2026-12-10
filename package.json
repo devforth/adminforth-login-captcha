@@ -1,6 +1,6 @@
 {
   "name": "@adminforth/login-captcha",
-  "version": "1.0.55",
+  "version": "0.0.0-semantic-release",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "type": "module",
