@@ -1,3 +1,4 @@
+import { createHash } from "crypto";
 import { AdminForthPlugin } from "adminforth";
 import type { AdminForthResource, BeforeLoginAttemptFunction, IAdminForth } from "adminforth";
 import type { PluginOptions } from './types.js';
@@ -61,12 +62,14 @@ export default class CaptchaPlugin extends AdminForthPlugin {
         if (typeof token !== 'string') {
           return reject();
         }
+        // a token can have 2048 characters, more than the key column of a key-value store holds
+        const tokenKey = createHash('sha256').update(token).digest('hex');
 
         // Reject tokens which were already spent by a previous login attempt. Captcha tokens
         // stay valid at the provider for a short window, so without this check the same token could
         // be replayed multiple times.
         if (this.options.keyValueAdapter) {
-          const alreadyUsed = await this.options.keyValueAdapter.get(token, KV_COLLECTION);
+          const alreadyUsed = await this.options.keyValueAdapter.get(tokenKey, KV_COLLECTION);
           if (alreadyUsed) {
             return reject();
           }
@@ -81,7 +84,7 @@ export default class CaptchaPlugin extends AdminForthPlugin {
         // Mark the token as spent, so one solved captcha allows exactly one login attempt.
         if (this.options.keyValueAdapter) {
           const ttlSeconds = this.options.tokenTimeToLiveSeconds ?? DEFAULT_TOKEN_TTL_SECONDS;
-          await this.options.keyValueAdapter.set(token, 'used', ttlSeconds, KV_COLLECTION);
+          await this.options.keyValueAdapter.set(tokenKey, 'used', ttlSeconds, KV_COLLECTION);
         }
 
         return { ok: true };
